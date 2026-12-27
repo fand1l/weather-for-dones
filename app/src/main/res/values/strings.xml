@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Погода для дронів</string>
+
+    <string name="tab_now">Зараз</string>
+    <string name="tab_hours">Години</string>
+    <string name="tab_satellites">Супутники</string>
+    <string name="tab_settings">Параметри</string>
+
+    <string name="refresh">Оновити</string>
+    <string name="cancel">Скасувати</string>
+    <string name="save">Зберегти</string>
+    <string name="delete_named">Видалити «%1$s»</string>
+    <string name="delete">Видалити</string>
+    <string name="choose_place">Точка</string>
+    <string name="choose_profile">Профіль</string>
+
+    <string name="level_green">Летіти</string>
+    <string name="level_yellow">Обережно</string>
+    <string name="level_red">Не летіти</string>
+    <string name="level_unknown">Немає даних</string>
+    <string name="within_limits">Усі показники в межах профілю</string>
+    <string name="missing_metrics">Немає даних: %1$s</string>
+    <string name="all_limits_disabled">У профілі вимкнено всі показники</string>
+    <string name="icing_risk">Ризик обледеніння</string>
+    <string name="icing_unknown">Обледеніння: бракує даних для оцінки</string>
+    <string name="now_interval">Зараз, %1$s–%2$s</string>
+
+    <string name="no_forecast_title">Прогнозу ще немає</string>
+    <string name="no_forecast_body">Натисніть «Оновити», коли є інтернет.</string>
+    <string name="forecast_expired_body">Збережений прогноз не охоплює поточний час. Оновіть його.</string>
+    <string name="no_places_title">Додайте першу точку</string>
+    <string name="no_places_body">Координати округлюються до 0,1° ще до збереження, тож точне місце нікуди не передається.</string>
+    <string name="add_place">Додати точку</string>
+
+    <string name="age_forecast">Прогноз: %1$s</string>
+    <string name="age_kp">Kp: %1$s</string>
+    <string name="age_kp_missing">Kp ще не завантажено</string>
+    <string name="age_now">щойно</string>
+    <string name="age_minutes">%1$d хв тому</string>
+    <string name="age_hours">%1$d год %2$d хв тому</string>
+    <string name="age_days">%1$d дн %2$d год тому</string>
+    <string name="age_stale">застарів, оновіть</string>
+
+    <string name="error_network">Немає зв’язку. Показано збережені дані.</string>
+    <string name="error_rate_limit">Забагато запитів. Спробуйте пізніше.</string>
+    <string name="error_server">Сервер відповів помилкою %1$d.</string>
+    <string name="error_format">Сервер надіслав дані в невідомому форматі.</string>
+    <string name="error_weather">Погода: %1$s</string>
+    <string name="error_kp">Kp: %1$s</string>
+
+    <string name="altitude">Висота польоту</string>
+    <string name="metres">%1$d м</string>
+
+    <string name="metric_wind">Вітер</string>
+    <string name="metric_gusts">Пориви</string>
+    <string name="metric_gusts_estimated">Пориви (оцінка)</string>
+    <string name="metric_precipitation">Імовірність опадів</string>
+    <string name="metric_visibility">Видимість</string>
+    <string name="metric_kp">Kp</string>
+    <string name="value_missing">—</string>
+    <string name="value_ms">%1$s м/с</string>
+    <string name="value_percent">%1$s%%</string>
+    <string name="value_km">%1$s км</string>
+    <string name="value_mm">%1$s мм</string>
+    <string name="value_celsius">%1$s °C</string>
+    <string name="wind_from">%1$s, %2$s</string>
+
+    <string name="temperature">Температура</string>
+    <string name="clouds">Хмарність</string>
+    <string name="precipitation_amount">Опади</string>
+    <string name="sunrise">Схід сонця</string>
+    <string name="sunset">Захід сонця</string>
+    <string name="weather_only">«Летіти» означає лише погоду. РЕБ і заборонені зони застосунок не враховує.</string>
+
+    <string name="column_time">Час</string>
+    <string name="column_wind">Вітер\nм/с</string>
+    <string name="column_gusts">Пориви\nм/с</string>
+    <string name="column_gusts_estimated">Пориви\n≈ м/с</string>
+    <string name="column_precipitation" formatted="false">Опади\n% / мм</string>
+    <string name="column_visibility">Видим.\nкм</string>
+    <string name="column_clouds" formatted="false">Хмари\n%</string>
+    <string name="column_temperature">Темп.\n°C</string>
+    <string name="column_kp">Kp</string>
+    <string name="table_caption">Вітер і пориви на висоті %1$d м. Сніжинка: ризик обледеніння. Пориви й опади вказані за годину до позначеного часу.</string>
+
+    <string name="satellites_permission">Щоб бачити супутники, застосунку потрібен дозвіл на точне місце. Воно не зберігається й не передається.</string>
+    <string name="grant_permission">Надати дозвіл</string>
+    <string name="open_app_settings">Відкрити налаштування дозволів</string>
+    <string name="gps_disabled">GPS на телефоні вимкнено.</string>
+    <string name="open_location_settings">Увімкнути GPS</string>
+    <string name="gps_missing">У цьому пристрої немає GPS.</string>
+    <string name="satellites_searching">Чекаю на сигнал. Під відкритим небом це до хвилини.</string>
+    <string name="satellites_used">У визначенні місця</string>
+    <string name="satellites_visible">Чути сигнал</string>
+    <string name="satellites_signal">Чотири найсильніші, у середньому</string>
+    <string name="value_dbhz">%1$s дБ·Гц</string>
+    <string name="satellites_by_system">За системами</string>
+    <string name="satellites_hint">Це приймач телефона, а не дрона. Різке падіння кількості супутників або сигналу просто неба може бути підказкою про РЕБ, але не доказом.</string>
+
+    <string name="settings_places">Точки</string>
+    <string name="settings_profiles">Профілі дронів</string>
+    <string name="add_profile">Додати профіль</string>
+    <string name="edit_profile">Змінити профіль</string>
+    <string name="default_profile_name">Орієнтовні пороги</string>
+    <string name="profile_note">Поставте пороги з інструкції до свого дрона: типові значення лише орієнтовні.</string>
+    <string name="settings_wifi">Оновлювати через Wi-Fi</string>
+    <string name="settings_wifi_body">Приблизно раз на 3 години у фоні, лише для вибраної точки. Без цього дані оновлює тільки кнопка.</string>
+    <string name="settings_sources">Джерела даних</string>
+    <string name="source_weather">Погода: Open-Meteo.com, ліцензія CC BY 4.0. Вердикт і пориви на висоті пораховано в застосунку.</string>
+    <string name="source_kp">Індекс Kp: NOAA Space Weather Prediction Center</string>
+
+    <string name="place_name">Назва</string>
+    <string name="latitude">Широта</string>
+    <string name="longitude">Довгота</string>
+    <string name="place_from_gps">Визначити через GPS</string>
+    <string name="place_gps_searching">Шукаю супутники…</string>
+    <string name="place_gps_failed">Не вдалося визначити місце. Спробуйте просто неба або введіть координати.</string>
+    <string name="place_rounded">Збережеться як %1$s</string>
+    <string name="place_invalid">Широта від −90 до 90, довгота від −180 до 180</string>
+
+    <string name="limit_yellow">Жовтий</string>
+    <string name="limit_red">Червоний</string>
+    <string name="limit_from_ms">від, м/с</string>
+    <string name="limit_from_percent" formatted="false">від, %</string>
+    <string name="limit_below_km">менше, км</string>
+    <string name="limit_from_kp">від</string>
+    <string name="limit_disabled">Не враховується у вердикті</string>
+    <string name="limit_invalid">Червоний поріг має бути не м’якшим за жовтий</string>
+
+    <string-array name="compass">
+        <item>Пн</item>
+        <item>Пн-Сх</item>
+        <item>Сх</item>
+        <item>Пд-Сх</item>
+        <item>Пд</item>
+        <item>Пд-Зх</item>
+        <item>Зх</item>
+        <item>Пн-Зх</item>
+    </string-array>
+</resources>
