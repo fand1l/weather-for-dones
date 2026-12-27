@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.work.Configuration
 import app.droneweather.data.AppDatabase
+import app.droneweather.data.GazetteerSource
 import app.droneweather.data.ForecastRepository
 import app.droneweather.data.PlaceRepository
 import app.droneweather.data.ProfileRepository
@@ -46,6 +47,7 @@ class AppContainer(context: Context) {
             produceFile = { context.preferencesDataStoreFile("settings") },
         ),
     )
+    val gazetteer = GazetteerSource(context.assets, Dispatchers.IO)
     val gnss = GnssSource(context)
     val refreshScheduler = RefreshScheduler(context)
 }

@@ -29,8 +29,8 @@
     <string name="no_forecast_title">Прогнозу ще немає</string>
     <string name="no_forecast_body">Натисніть «Оновити», коли є інтернет.</string>
     <string name="forecast_expired_body">Збережений прогноз не охоплює поточний час. Оновіть його.</string>
-    <string name="no_places_title">Додайте першу точку</string>
-    <string name="no_places_body">Координати округлюються до 0,1° ще до збереження, тож точне місце нікуди не передається.</string>
+    <string name="no_places_title">Де літаємо?</string>
+    <string name="no_places_body">Знайдіть місто чи село або введіть MGRS. Пошук працює без інтернету, а для прогнозу місце округлюється до 0,1°.</string>
     <string name="add_place">Додати точку</string>
 
     <string name="age_forecast">Прогноз: %1$s</string>
@@ -101,23 +101,18 @@
     <string name="settings_places">Точки</string>
     <string name="settings_profiles">Профілі дронів</string>
     <string name="add_profile">Додати профіль</string>
-    <string name="edit_profile">Змінити профіль</string>
     <string name="default_profile_name">Орієнтовні пороги</string>
     <string name="profile_note">Поставте пороги з інструкції до свого дрона: типові значення лише орієнтовні.</string>
     <string name="settings_wifi">Оновлювати через Wi-Fi</string>
     <string name="settings_wifi_body">Приблизно раз на 3 години у фоні, лише для вибраної точки. Без цього дані оновлює тільки кнопка.</string>
     <string name="settings_sources">Джерела даних</string>
     <string name="source_weather">Погода: Open-Meteo.com, ліцензія CC BY 4.0. Вердикт і пориви на висоті пораховано в застосунку.</string>
+    <string name="source_places">Населені пункти: GeoNames, ліцензія CC BY 4.0</string>
     <string name="source_kp">Індекс Kp: NOAA Space Weather Prediction Center</string>
 
     <string name="place_name">Назва</string>
-    <string name="latitude">Широта</string>
-    <string name="longitude">Довгота</string>
-    <string name="place_from_gps">Визначити через GPS</string>
-    <string name="place_gps_searching">Шукаю супутники…</string>
-    <string name="place_gps_failed">Не вдалося визначити місце. Спробуйте просто неба або введіть координати.</string>
-    <string name="place_rounded">Збережеться як %1$s</string>
-    <string name="place_invalid">Широта від −90 до 90, довгота від −180 до 180</string>
+    <string name="place_from_gps">Де я зараз</string>
+    <string name="place_gps_failed">Не вдалося визначити місце. Вийдіть просто неба або знайдіть населений пункт.</string>
 
     <string name="limit_yellow">Жовтий</string>
     <string name="limit_red">Червоний</string>
@@ -138,4 +133,15 @@
         <item>Зх</item>
         <item>Пн-Зх</item>
     </string-array>
+
+    <string name="back">Назад</string>
+    <string name="clear">Очистити</string>
+    <string name="search_hint">Місто, село або MGRS</string>
+    <string name="search_empty">Шукайте за новою чи старою назвою. MGRS можна вводити з пробілами й без, наприклад 36U UA 24 91.</string>
+    <string name="search_not_found">Такого населеного пункту в Україні не знайдено. Перевірте назву або введіть MGRS.</string>
+    <string name="search_invalid_mgrs">Це не схоже на MGRS. Потрібні зона, квадрат і парна кількість цифр: 36U UA 24182 91607.</string>
+    <string name="gps_searching">Шукаю супутники. Це може тривати до півтори хвилини.</string>
+    <string name="rename_place">Назва точки</string>
+    <string name="profile_title">Профіль дрона</string>
+    <string name="profile_summary">Вітер %1$s м/с, пориви %2$s м/с</string>
 </resources>

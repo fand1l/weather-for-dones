@@ -10,7 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.location.GnssStatusCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
-import app.droneweather.core.CoarseLocation
+import app.droneweather.core.GeoPoint
 import app.droneweather.core.GnssSummary
 import app.droneweather.core.Satellite
 import app.droneweather.core.summarize
@@ -90,15 +90,15 @@ class GnssSource(private val context: Context) {
         }
     }
 
-    /** Повертає вже округлене місце або null, якщо GPS недоступний чи не встиг. */
+    /** Точне місце або null, якщо GPS недоступний чи не встиг. Зберігати можна лише округлене. */
     @SuppressLint("MissingPermission") // перевірено в unavailableState()
-    suspend fun currentLocation(): CoarseLocation? {
+    suspend fun currentLocation(): GeoPoint? {
         if (unavailableState() != null) return null
         val manager = checkNotNull(manager)
         return withTimeoutOrNull(90.seconds) {
             callbackFlow {
                 val listener = LocationListenerCompat { location ->
-                    CoarseLocation.of(location.latitude, location.longitude)?.let { trySend(it) }
+                    trySend(GeoPoint(location.latitude, location.longitude))
                 }
                 manager.requestLocationUpdates(
                     LocationManager.GPS_PROVIDER, 1000, 0f, listener, Looper.getMainLooper(),

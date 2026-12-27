@@ -1,5 +1,7 @@
 package app.droneweather.data
 
+import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -23,6 +25,8 @@ data class PlaceEntity(
     val name: String,
     val latitude: Double,
     val longitude: Double,
+    /** Область або квадрат MGRS; порожньо в точок із першої версії. */
+    @ColumnInfo(defaultValue = "") val detail: String,
 )
 
 @Entity(tableName = "profile")
@@ -52,6 +56,9 @@ interface PlaceDao {
     @Upsert
     suspend fun put(place: PlaceEntity): Long
 
+    @Query("UPDATE place SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
+
     @Query("DELETE FROM place WHERE id = :id")
     suspend fun delete(id: Long)
 }
@@ -70,7 +77,8 @@ interface ProfileDao {
 
 @Database(
     entities = [CachedResponseEntity::class, PlaceEntity::class, ProfileEntity::class],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun cacheDao(): CacheDao

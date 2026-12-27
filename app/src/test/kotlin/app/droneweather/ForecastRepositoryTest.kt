@@ -2,6 +2,7 @@ package app.droneweather
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.droneweather.core.CoarseLocation
+import app.droneweather.core.PlaceCandidate
 import app.droneweather.data.DataError
 import app.droneweather.data.ForecastRepository
 import app.droneweather.data.PlaceRepository
@@ -96,8 +97,8 @@ class ForecastRepositoryTest {
     @Test
     fun `deleting the last place at a location removes its forecast`() = runBlocking<Unit> {
         val places = PlaceRepository(database.placeDao(), repository)
-        places.add("А", lviv)
-        places.add("Б", lviv)
+        places.add(PlaceCandidate("А", "", lviv))
+        places.add(PlaceCandidate("Б", "", lviv))
         repository.refresh(lviv)
         places.delete(places.all.first().first())
         assertNotNull(repository.forecast(lviv).first())

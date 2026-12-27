@@ -2,6 +2,7 @@ package app.droneweather
 
 import android.net.NetworkCapabilities
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -23,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = DroneWeatherApp::class, qualifiers = "uk-w320dp-h851dp-xhdpi")
+@Config(application = DroneWeatherApp::class, qualifiers = "uk-w393dp-h1200dp-xhdpi")
 class AppSmokeTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
@@ -35,14 +36,13 @@ class AppSmokeTest {
 
     @Test
     fun first_run() {
-        awaitText("Додайте першу точку")
+        awaitText("Де літаємо?")
         compose.onNodeWithText("Додати точку").performClick()
-        compose.onNodeWithText("Назва").performTextInput("Поле")
-        compose.onNodeWithText("Широта").performTextInput("49.84")
-        compose.onNodeWithText("Довгота").performTextInput("24.03")
-        compose.onNodeWithText("Зберегти").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("бучач")
+        awaitText("Тернопільська обл., Чортківський р-н")
+        compose.onNodeWithText("Тернопільська обл., Чортківський р-н").performClick()
         awaitText("Прогнозу ще немає")
-        compose.onNodeWithText("Поле").assertExists()
+        compose.onNodeWithText("Бучач").assertExists()
 
         compose.onNodeWithText("Години").performClick()
         awaitText("Прогнозу ще немає")
@@ -50,7 +50,7 @@ class AppSmokeTest {
         awaitText("Надати дозвіл")
 
         compose.onNodeWithText("Параметри").performClick()
-        awaitText("49.8, 24.0")
+        awaitText("Тернопільська обл., Чортківський р-н")
         assertTrue(wifiWork().isEmpty(), "фонове оновлення має бути вимкнене, доки його не дозволять")
         compose.onNodeWithText("Оновлювати через Wi-Fi", substring = true).performScrollTo().performClick()
         compose.waitUntil(10_000) { wifiWork().any { !it.state.isFinished } }

@@ -1,5 +1,6 @@
 package app.droneweather.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -15,9 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -60,17 +64,14 @@ internal fun HoursContent(
 ) {
     if (!state.isLoaded) return
     if (state.place == null) {
-        EmptyMessage(
-            stringResource(R.string.no_places_title),
-            stringResource(R.string.no_places_body),
-            stringResource(R.string.add_place),
-            onAddPlace,
-        )
+        NoPlaces(onAddPlace)
         return
     }
     Column(Modifier.fillMaxSize()) {
-        ForecastHeader(state, onRefresh, onSelectPlace, onSelectProfile, Modifier.padding(horizontal = 4.dp))
-        RefreshErrors(state, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        ForecastHeader(
+            state, onRefresh, onSelectPlace, onSelectProfile, onAddPlace, Modifier.padding(horizontal = 16.dp),
+        )
+        RefreshErrors(state.refreshResult, Modifier.padding(horizontal = 16.dp))
         if (state.forecast == null || state.upcoming.isEmpty()) {
             EmptyMessage(
                 stringResource(R.string.no_forecast_title),
@@ -94,11 +95,25 @@ private fun HoursTable(state: ForecastUiState, zone: ZoneId, age: String) {
     }
     Text(
         stringResource(R.string.age_forecast, age),
-        Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        Modifier.padding(horizontal = 16.dp),
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = if (state.isStale) FontWeight.Bold else null,
     )
-    HeaderRow(scroll, gustsEstimated = state.upcoming.first().wind.gustsEstimated)
+    Surface(
+        Modifier.fillMaxSize().padding(horizontal = 8.dp).padding(top = 8.dp),
+        shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0)),
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column {
+            HeaderRow(scroll, gustsEstimated = state.upcoming.first().wind.gustsEstimated)
+            HourRows(state, days, zone, scroll)
+        }
+    }
+}
+
+@Composable
+private fun HourRows(state: ForecastUiState, days: List<List<HourAssessment>>, zone: ZoneId, scroll: ScrollState) {
+    val motion = MaterialTheme.motionScheme
     LazyColumn(Modifier.fillMaxSize()) {
         days.forEach { hours ->
             stickyHeader(key = "day-${hours.first().hour.time.epochSecond}") {
@@ -106,12 +121,22 @@ private fun HoursTable(state: ForecastUiState, zone: ZoneId, age: String) {
                     hours.first().hour.time.day(zone),
                     Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.titleSmall,
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
-            items(hours, key = { it.hour.time.epochSecond }) { HourRow(it, zone, scroll) }
+            items(hours, key = { it.hour.time.epochSecond }) {
+                HourRow(
+                    it,
+                    zone,
+                    scroll,
+                    Modifier.animateItem(
+                        motion.defaultEffectsSpec(), motion.defaultSpatialSpec(), motion.fastEffectsSpec(),
+                    ),
+                )
+            }
         }
         item(key = "caption") {
             Text(
@@ -154,11 +179,11 @@ private fun HeaderCell(text: String, width: Dp) {
 }
 
 @Composable
-private fun HourRow(row: HourAssessment, zone: ZoneId, scroll: ScrollState) {
+private fun HourRow(row: HourAssessment, zone: ZoneId, scroll: ScrollState, modifier: Modifier) {
     val hour = row.hour
     val missing = stringResource(R.string.value_missing)
     val levels = row.verdict.checks.associate { it.metric to it.level }
-    Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
         TimeCell(row, zone)
         Row(Modifier.weight(1f).horizontalScroll(scroll)) {
             Cell(row.wind.speedMs?.oneDecimal() ?: missing, levels[Metric.WIND])
@@ -174,7 +199,6 @@ private fun HourRow(row: HourAssessment, zone: ZoneId, scroll: ScrollState) {
             Cell(row.kp?.oneDecimal() ?: missing, levels[Metric.KP])
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -187,19 +211,22 @@ private fun TimeCell(row: HourAssessment, zone: ZoneId) {
         level.label(),
         if (icing) stringResource(R.string.icing_risk) else null,
     ).joinToString(", ")
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val container by animateColorAsState(level.color, effects, label = "hour container")
+    val content by animateColorAsState(level.onColor, effects, label = "hour content")
     Box(Modifier.width(TimeWidth).padding(horizontal = 6.dp, vertical = 4.dp)) {
         Text(
             if (icing) "$time ❄" else time,
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(level.color)
-                .padding(vertical = 8.dp)
+                .clip(CircleShape)
+                .drawBehind { drawRect(container) }
+                .padding(vertical = 10.dp)
                 .semantics { contentDescription = description },
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1,
-            color = level.onColor,
+            color = content,
         )
     }
 }
@@ -207,6 +234,13 @@ private fun TimeCell(row: HourAssessment, zone: ZoneId) {
 @Composable
 private fun RowScope.Cell(text: String, level: Level? = null) {
     val alarming = level == Level.YELLOW || level == Level.RED
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val container by animateColorAsState(
+        if (alarming) level.color else level?.color?.copy(alpha = 0f) ?: Color.Transparent, effects, label = "cell container",
+    )
+    val content by animateColorAsState(
+        if (alarming) level.onColor else MaterialTheme.colorScheme.onSurface, effects, label = "cell content",
+    )
     val description = if (alarming) "$text, ${level.label()}" else text
     Text(
         text,
@@ -214,13 +248,13 @@ private fun RowScope.Cell(text: String, level: Level? = null) {
             .width(CellWidth)
             .align(Alignment.CenterVertically)
             .padding(horizontal = 2.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (alarming) level.color else Color.Transparent)
-            .padding(vertical = 6.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .drawBehind { drawRect(container) }
+            .padding(vertical = 8.dp)
             .semantics { contentDescription = description },
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodyMedium,
         maxLines = 1,
-        color = if (alarming) level.onColor else MaterialTheme.colorScheme.onSurface,
+        color = content,
     )
 }

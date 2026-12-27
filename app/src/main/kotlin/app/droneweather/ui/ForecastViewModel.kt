@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -71,7 +72,11 @@ private data class Selection(
     val altitudeM: Int,
 )
 
-private data class RefreshStatus(val placeId: Long? = null, val running: Boolean = false, val result: RefreshResult? = null)
+private data class RefreshStatus(
+    val placeId: Long? = null,
+    val running: Boolean = false,
+    val result: RefreshResult? = null,
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ForecastViewModel(
@@ -84,6 +89,9 @@ class ForecastViewModel(
 ) : ViewModel() {
     private val refreshStatus = MutableStateFlow(RefreshStatus())
 
+    /** Висота під пальцем: вердикт змінюється одразу, а на диск вона пишеться, коли палець відпущено. */
+    private val liveAltitude = MutableStateFlow<Int?>(null)
+
     private val ticker = flow {
         while (true) {
             emit(clock.instant())
@@ -91,33 +99,39 @@ class ForecastViewModel(
         }
     }
 
-    private val selection = combine(places.all, profiles.all, settings.settings) { places, profiles, settings ->
+    private val selection = combine(
+        places.all, profiles.all, settings.settings, liveAltitude,
+    ) { places, profiles, settings, live ->
         Selection(
             places,
             places.find { it.id == settings.placeId } ?: places.firstOrNull(),
             profiles,
             profiles.find { it.id == settings.profileId } ?: profiles.first(),
-            settings.altitudeM,
+            live ?: settings.altitudeM,
         )
     }.distinctUntilChanged()
 
-    private val assessed = selection.flatMapLatest { selected ->
-        val forecast = selected.place?.let { forecasts.forecast(it.location) } ?: flowOf(null)
-        combine(forecast, forecasts.kp) { cached, kp ->
-            ForecastUiState(
-                places = selected.places,
-                place = selected.place,
-                profiles = selected.profiles,
-                profile = selected.profile,
-                altitudeM = selected.altitudeM,
-                forecast = cached,
-                kp = kp,
-                hours = cached?.let {
-                    assessAll(it.value, kp?.value, selected.altitudeM.toDouble(), selected.profile.limits)
-                }.orEmpty(),
-                isLoaded = true,
-            )
+    /** Разом із місцем: після зміни точки прогноз попередньої не має показатися під новою назвою. */
+    private val locatedForecast = selection.map { it.place?.location }.distinctUntilChanged()
+        .flatMapLatest { location ->
+            if (location == null) flowOf(null to null) else forecasts.forecast(location).map { location to it }
         }
+
+    private val assessed = combine(selection, locatedForecast, forecasts.kp) { selected, (location, cached), kp ->
+        val forecast = cached.takeIf { location == selected.place?.location }
+        ForecastUiState(
+            places = selected.places,
+            place = selected.place,
+            profiles = selected.profiles,
+            profile = selected.profile,
+            altitudeM = selected.altitudeM,
+            forecast = forecast,
+            kp = kp,
+            hours = forecast?.let {
+                assessAll(it.value, kp?.value, selected.altitudeM.toDouble(), selected.profile.limits)
+            }.orEmpty(),
+            isLoaded = location == selected.place?.location,
+        )
     }
 
     val uiState: StateFlow<ForecastUiState> = combine(assessed, ticker, refreshStatus) { state, _, status ->
@@ -150,7 +164,12 @@ class ForecastViewModel(
         viewModelScope.launch { settings.selectProfile(id) }
     }
 
+    fun previewAltitude(metres: Int) {
+        liveAltitude.value = metres
+    }
+
     fun setAltitude(metres: Int) {
+        liveAltitude.value = metres
         viewModelScope.launch { settings.setAltitude(metres) }
     }
 }

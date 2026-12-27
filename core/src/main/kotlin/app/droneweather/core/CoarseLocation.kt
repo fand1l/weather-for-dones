@@ -17,6 +17,8 @@ class CoarseLocation private constructor(private val latTenths: Int, private val
     override fun toString() = "$latitude, $longitude"
 
     companion object {
+        fun of(point: GeoPoint): CoarseLocation? = of(point.latitude, point.longitude)
+
         fun of(latitude: Double, longitude: Double): CoarseLocation? {
             if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
             return CoarseLocation(

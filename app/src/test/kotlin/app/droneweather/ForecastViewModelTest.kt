@@ -10,6 +10,7 @@ import app.droneweather.core.DroneProfile
 import app.droneweather.core.Level
 import app.droneweather.core.Limit
 import app.droneweather.core.Metric
+import app.droneweather.core.PlaceCandidate
 import app.droneweather.data.ForecastRepository
 import app.droneweather.data.PlaceRepository
 import app.droneweather.data.ProfileRepository
@@ -73,7 +74,8 @@ class ForecastViewModelTest {
     private suspend fun awaitState(condition: (ForecastUiState) -> Boolean) =
         withTimeout(10.seconds) { viewModel.uiState.first(condition) }
 
-    private suspend fun addLviv() = places.add("Львів", CoarseLocation.of(49.8, 24.0)!!)
+    private suspend fun addLviv() = 
+        places.add(PlaceCandidate("Львів", "Львівська обл.", CoarseLocation.of(49.8, 24.0)!!))
 
     @Test
     fun `without a forecast there is no verdict`() = runBlocking<Unit> {
@@ -91,8 +93,10 @@ class ForecastViewModelTest {
         // 14:40 у Києві; гірша з двох годин на 100 м: вітер 7,0 · 1,025 = 7,2, пориви 10,2.
         val initial = awaitState { it.verdict != null && it.kp != null }
         assertEquals(Level.YELLOW, initial.verdict!!.level)
-        assertEquals(listOf(Metric.GUSTS), initial.verdict!!.reasons.map { it.metric })
+        assertEquals(listOf(Metric.GUSTS), initial.verdict.reasons.map { it.metric })
 
+        viewModel.previewAltitude(500)
+        assertEquals(Level.RED, awaitState { it.altitudeM == 500 && it.verdict != null }.verdict!!.level)
         viewModel.setAltitude(10)
         assertEquals(Level.GREEN, awaitState { it.altitudeM == 10 && it.verdict != null }.verdict!!.level)
 
