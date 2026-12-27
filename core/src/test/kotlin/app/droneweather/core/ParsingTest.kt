@@ -68,6 +68,22 @@ class ParsingTest {
     }
 
     @Test
+    fun `parses a real NOAA forecast of 27 December 2026`() {
+        val kp = Noaa.parseKp(javaClass.getResource("/kp-forecast-2026-12-27.json")!!.readText())
+        assertEquals(1.67, kp.at(Instant.parse("2026-12-20T01:30:00Z")))
+        assertEquals(1.67, kp.at(Instant.parse("2026-12-30T02:59:59Z")))
+        assertNull(kp.at(Instant.parse("2026-12-30T03:00:00Z")))
+    }
+
+    @Test
+    fun `parses the capitalised key of the observed Kp file`() {
+        val kp = Noaa.parseKp(
+            """[{"time_tag": "2026-12-27T12:00:00", "Kp": 1.0, "a_running": 4, "station_count": 8}]""",
+        )
+        assertEquals(1.0, kp.at(Instant.parse("2026-12-27T12:00:00Z")))
+    }
+
+    @Test
     fun `parses the old table format of Kp`() {
         val kp = Noaa.parseKp(
             """[["time_tag","kp","observed","noaa_scale"],["2026-03-01 00:00:00","3.67","observed",null]]""",
